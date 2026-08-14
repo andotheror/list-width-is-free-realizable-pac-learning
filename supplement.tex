@@ -1,0 +1,309 @@
+\documentclass[twoside]{article}
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{url}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Risk}{\mathcal R}
+\newcommand{\DS}{\mathrm{DS}}
+\begin{document}
+\runningauthor{}
+\twocolumn[
+\aistatstitle{Supplement: List Width Is Free in Realizable PAC Learning}
+\aistatsauthor{Pahan Dewasurendra}
+\aistatsaddress{Johns Hopkins University}
+]
+
+\section{A Relative Validation Lemma}
+
+We first prove the finite-family statement used to select one original-range candidate. It applies to arbitrary bounded losses, not only indicator losses.
+
+\begin{lemma}[Relative empirical selection]
+\label{lem:validation}
+Let $g_1,\ldots,g_R$ be predictors fixed independently of $V=(Z_1,\ldots,Z_v)\sim P^v$. Let $p_j=\E\ell(g_j(X),Y)$ and $\widehat p_j=v^{-1}\sum_{i=1}^v\ell(g_j(X_i),Y_i)$ for a loss in $[0,1]$. If $\widehat j\in\arg\min_j\widehat p_j$, then, for every $\eta\in(0,1)$, with probability at least $1-\eta$,
+\begin{equation}
+p_{\widehat j}\leq4\min_{j\leq R}p_j+\frac{8}{v}\log\frac{2R}{\eta}.
+\label{eq:supp-validation}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $a=\log(2R/\eta)$. For one candidate, the multiplicative lower-tail bound for independent $[0,1]$ variables gives
+\begin{equation}
+\Prb\{\widehat p_j<p_j/2\}\leq\exp(-vp_j/8).
+\label{eq:supp-lower-tail}
+\end{equation}
+Bernstein's upper-tail inequality implies
+\begin{equation}
+\Prb\!\left\{\widehat p_j>2p_j+\frac{2a}{v}\right\}\leq e^{-a}.
+\label{eq:supp-upper-tail}
+\end{equation}
+Indeed, substituting the deviation $p_j+2a/v$ into Bernstein's exponent gives
+\begin{equation}
+\frac{v(p_j+2a/v)^2}{2p_j+2(p_j+2a/v)/3}\geq a.
+\end{equation}
+
+Take a union bound over $j$. Except on an event of probability at most $2Re^{-a}=\eta$, every candidate satisfies
+\begin{align}
+\widehat p_j&\leq2p_j+2a/v,\label{eq:supp-up-all}\\
+p_j\geq8a/v&\quad\Longrightarrow\quad p_j\leq2\widehat p_j.\label{eq:supp-low-all}
+\end{align}
+Let $j^\star\in\arg\min_jp_j$. If $p_{\widehat j}<8a/v$, then \eqref{eq:supp-validation} is immediate. Otherwise, \eqref{eq:supp-low-all}, empirical optimality, and \eqref{eq:supp-up-all} give
+\begin{equation}
+p_{\widehat j}\leq2\widehat p_{\widehat j}\leq2\widehat p_{j^\star}\leq4p_{j^\star}+4a/v.
+\end{equation}
+The larger constant in \eqref{eq:supp-validation} covers both cases.
+\end{proof}
+
+The lemma is deliberately stated for predictors rather than scalar actions. Conditional on a training block and all candidate seeds, the predictors are fixed and the independent validation block is the only randomness in its application.
+
+\section{Proof of the Selection Conversion}
+
+We restate the imported suffix result exactly in the notation of the paper.
+
+\begin{theorem}[Suffix risk, \citealt{adenali2023optimal}]
+\label{thm:suffix}
+Let $A$ be symmetric, let its loss lie in $[0,1]$, and suppose that every admissible sample of size $m$ has leave-one-out loss at most a nondecreasing $M_m$. If $T=(Z_1,\ldots,Z_n)\sim P^n$ is admissible almost surely and $n$ is divisible by four, then, for every $\eta\in(0,1)$, with probability at least $1-\eta$,
+\begin{equation}
+\frac4{3n}\sum_{t=n/4}^{n-1}\Risk_P(A(T_{\leq t}))
+\leq4.82\left\{\frac{M_n}{n}+\frac1n\log\frac2\eta\right\}.
+\label{eq:supp-suffix}
+\end{equation}
+\end{theorem}
+
+This is Theorem 2.1 of \citet{adenali2023optimal}. Their statement allows a general prediction space and bounded loss. The only structural assumptions are bounded leave-one-out loss and permutation invariance. Realizability is used to ensure that the assumptions apply almost surely to every sampled prefix.
+
+\begin{proof}[Proof of Theorem 1]
+Let
+\begin{equation}
+n=4\left\lfloor\frac N8\right\rfloor,
+\qquad v=N-n.
+\label{eq:supp-split}
+\end{equation}
+For $N\geq32$, $3N/8\leq n\leq N/2$ and $v\geq N/2$. Split the iid sample into $T\sim P^n$ and $V\sim P^v$. Define $f_t=A(T_{\leq t})$ for $n/4\leq t\leq n-1$.
+
+Apply Theorem \ref{thm:suffix} with $\eta=\delta/3$. On an event $E_1$ of probability at least $1-\delta/3$,
+\begin{equation}
+\overline p:=\frac4{3n}\sum_{t=n/4}^{n-1}\Risk_P(f_t)
+\leq b_n:=4.82\frac{M_n+\log(6/\delta)}n.
+\label{eq:supp-bn}
+\end{equation}
+Conditional on $T$ and $E_1$, a uniform suffix index $J$ satisfies
+\begin{equation}
+\Prb\{\Risk_P(f_J)>4b_n\mid T\}\leq\frac14
+\label{eq:supp-markov}
+\end{equation}
+by Markov's inequality.
+
+Draw
+\begin{equation}
+R=\left\lceil\frac{\log(3/\delta)}{\log4}\right\rceil
+\label{eq:supp-R}
+\end{equation}
+indices independently and uniformly from the suffix. Conditional on $T$ and $E_1$, the probability that all candidates have risk larger than $4b_n$ is at most $4^{-R}\leq\delta/3$. Hence, outside an event $E_2^c$ of unconditional probability at most $\delta/3$, there is a sampled candidate $g_\star$ with
+\begin{equation}
+\Risk_P(g_\star)\leq4b_n.
+\label{eq:supp-good-candidate}
+\end{equation}
+The candidates share $T$, but the index draws are conditionally independent. No independence among their risks is asserted or needed.
+
+Condition on $T$ and the candidate indices. Apply Lemma \ref{lem:validation} to the independent block $V$ with $\eta=\delta/3$. On an event $E_3$ whose conditional failure probability is at most $\delta/3$, the empirical validation minimizer $\widehat g$ obeys
+\begin{equation}
+\Risk_P(\widehat g)
+\leq16b_n+\frac8v\log\frac{6R}{\delta}.
+\label{eq:supp-combined}
+\end{equation}
+The tower property gives $\Prb(E_3^c)\leq\delta/3$. A union bound over $E_1,E_2,E_3$ gives probability at least $1-\delta$.
+
+For $\delta\in(0,1/2)$, the definition \eqref{eq:supp-R} implies $R\leq3\log(2/\delta)$ and
+\begin{equation}
+\log(6R/\delta)\leq4\log(2/\delta).
+\label{eq:supp-log-absorb}
+\end{equation}
+Using \eqref{eq:supp-split}, monotonicity $M_n\leq M_{\lfloor N/2\rfloor}$, and \eqref{eq:supp-log-absorb} in \eqref{eq:supp-combined} proves
+\begin{equation}
+\Risk_P(\widehat g)
+\leq C\frac{M_{\lfloor N/2\rfloor}+\log(2/\delta)}N
+\end{equation}
+for a universal $C$. The construction returns one $f_t=A(T_{\leq t})$, so it performs no operation in the action space and preserves the range of $A$ pointwise.
+\end{proof}
+
+\begin{remark}[Small sample sizes]
+The displayed theorem starts at $N=32$ only to avoid rounding notation. With the risk truncated at one, the same rate holds for every $N$ after increasing $C$. In the list application $M_n\leq d$ and $d\geq1$, so the right side is already at least one throughout the omitted finite range.
+\end{remark}
+
+\begin{remark}[Randomization and confidence]
+The candidate count is logarithmic in $1/\delta$, but every candidate is trained on the same block $T$. This is why \eqref{eq:supp-bn} contains one $M_n$, not $R M_n$. Independence is used only for the low-cost index draws and for validation.
+\end{remark}
+
+\section{The One-Inclusion List Rule}
+
+For completeness, we record the exact imported combinatorial chain used in Theorem 2. Let $W\subseteq\mathcal Y^m$ be a finite trace. Its one-inclusion hypergraph has vertex set $W$. For each coordinate $i$ and each pattern $u$ on the other $m-1$ coordinates, it has the edge
+\begin{equation}
+e_{i,u}=\{w\in W:w_{-i}=u\}.
+\end{equation}
+An $r$-orientation maps every edge to at most $r$ of its vertices. The $r$-outdegree of $w$ is the number of incident edges whose oriented set does not contain $w$.
+
+The $r$-density of $W$ is
+\begin{equation}
+\operatorname{Dens}_r(W)=\frac1{|W|}\sum_e(|e|-r)_+.
+\label{eq:supp-density}
+\end{equation}
+Let $\mu_{\mathcal H}^{(r)}(m)$ be the supremum of \eqref{eq:supp-density} over finite subtraces of $\mathcal H$ on $m$ points. The orientation lemma used by \citet{pabbaraju2026optimal} gives
+\begin{equation}
+\min_\sigma\max_{w\in W}\operatorname{outdeg}_r(w;\sigma)
+\leq\left\lceil\max_{F\subseteq W}\operatorname{Dens}_r(F)\right\rceil.
+\label{eq:supp-orientation}
+\end{equation}
+Their main algebraic theorem gives, for every $m$,
+\begin{equation}
+\left\lceil\mu_{\mathcal H}^{(r)}(m)\right\rceil
+\leq d_{\DS}^{(r)}(\mathcal H).
+\label{eq:supp-density-ds}
+\end{equation}
+
+Given a realizable sample $S$ and test point $x$, the one-inclusion list rule forms the trace on the sample instances and $x$, chooses an orientation attaining \eqref{eq:supp-orientation}, locates the edge consistent with the training labels, and returns the at most $r$ labels assigned at $x$ by the oriented vertices. Fix deterministic invariant tie-breaking among optimal orientations. The rule is symmetric in the training sample.
+
+For a realizable sample $S=((x_i,y_i))_{i=1}^m$, all leave-one-out calls form the same trace and use the same orientation. If $w^\star=(y_1,\ldots,y_m)$ is the target vertex, then
+\begin{equation}
+\sum_{i=1}^m\mathbf1\{y_i\notin A(S_{-i})(x_i)\}
+=\operatorname{outdeg}_r(w^\star;\sigma)
+\leq d_{\DS}^{(r)}(\mathcal H)
+\label{eq:supp-list-loo}
+\end{equation}
+by \eqref{eq:supp-orientation} and \eqref{eq:supp-density-ds}. Thus the assumptions of Theorem 1 hold with the constant nondecreasing sequence $M_m=d$.
+
+For infinite traces, \citet{pabbaraju2026optimal} invoke the same compactness argument used in the characterization of list learnability to extend the finite orientation. The statistical statement requires a measurable choice of such an orientation. Finite and countable classes with fixed tie-breaking satisfy this directly. Under the usual separability convention, the compactness extension gives the unrestricted-label statement in Theorem 2.
+
+\section{The Pointwise Aggregation Barrier}
+
+Let $\lambda_1,\ldots,\lambda_q$ be sets of size at most $r$. If $y$ is not among the $r$ labels of largest membership frequency, there are $r$ labels whose frequencies are at least that of $y$. The total number of memberships is at most $rq$. Hence the frequency of $y$ is at most $rq/(r+1)$, which means that at least $q/(r+1)$ lists omit $y$. This proves
+\begin{equation}
+\mathbf1\{y\notin\operatorname{Top}_r(\lambda_1,\ldots,\lambda_q)\}
+\leq\frac{r+1}{q}\sum_{j=1}^q\mathbf1\{y\notin\lambda_j\}.
+\end{equation}
+The same construction proves more than tightness of top-$r$. Take $r+1$ labels and partition the $q$ lists into $r+1$ equal groups. In group $a$, omit label $a$ and include all other labels. Every label occurs in exactly $rq/(r+1)$ lists. Any deterministic aggregator whose output has size at most $r$ must omit one of these labels, and that label is absent from only $q/(r+1)$ inputs. Thus no deterministic pointwise aggregator can support a universal loss inequality with constant smaller than $r+1$. The obstruction belongs to output aggregation itself, not to the choice of frequency vote.
+
+\section{Proof of the Lower Bound}
+
+Fix $r,d\geq1$. Let
+\begin{equation}
+\mathcal X=\{0,1,\ldots,d\},
+\qquad \mathcal Y=\{0\}\mathbin{\dot\cup}[2r],
+\label{eq:supp-lower-spaces}
+\end{equation}
+and define
+\begin{equation}
+\mathcal H_{d,r}=\{h_\theta:\theta\in[2r]^d\},
+\qquad h_\theta(0)=0,\quad h_\theta(i)=\theta_i.
+\label{eq:supp-lower-class}
+\end{equation}
+
+\begin{lemma}[Exact dimension]
+\label{lem:dimension}
+$d_{\DS}^{(r)}(\mathcal H_{d,r})=d$.
+\end{lemma}
+
+\begin{proof}
+The trace on $1,\ldots,d$ is the full product $[2r]^d$. Every vertex has $2r-1\geq r$ neighbors that differ only in any prescribed coordinate, so these points are $r$-DS shattered. No sequence of more than $d$ distinct points can avoid the anchor, and all hypotheses agree at the anchor. Such a sequence cannot support even one neighbor in that coordinate. Hence the dimension is exactly $d$.
+\end{proof}
+
+We prove the lower bound against arbitrary randomized learners. All averaging below includes the learner's internal seed. Since every prior is finite, an average lower bound leaves one deterministic target parameter with at least the same failure probability.
+
+\subsection{Dimension term}
+
+Let $0<\epsilon\leq1/24$ and put $q=12\epsilon\leq1/2$. For every $\theta\in[2r]^d$, define the realizable distribution $P_\theta$ by
+\begin{equation}
+\begin{aligned}
+P_\theta(X=0,Y=0)&=1-q,\\
+P_\theta(X=i,Y=\theta_i)&=q/d.
+\end{aligned}
+\label{eq:supp-dim-dist}
+\end{equation}
+Place the uniform prior on $\theta$. Let $U$ be the number of variable points not observed in $N$ samples. The number of distinct observed variable points is no larger than the total number of variable-point draws, whose expectation is $Nq$. Therefore
+\begin{equation}
+\E U\geq d-Nq.
+\label{eq:supp-unseen}
+\end{equation}
+If $N\leq d/(48\epsilon)=d/(4q)$, then $\E U\geq3d/4$.
+
+Condition on the complete sample and the learner seed. For each unseen $i$, the posterior law of $\theta_i$ remains uniform on $[2r]$ and is independent of the learner's output list $\widehat\lambda(i)$. Since $|\widehat\lambda(i)|\leq r$,
+\begin{equation}
+\Prb\{\theta_i\notin\widehat\lambda(i)\mid i\text{ unseen},S,\text{seed}\}\geq\frac12.
+\label{eq:supp-half-miss}
+\end{equation}
+Define the unseen-miss contribution
+\begin{equation}
+Z=\frac qd\sum_{i=1}^d\mathbf1\{i\text{ unseen},\ \theta_i\notin\widehat\lambda(i)\}.
+\label{eq:supp-Z}
+\end{equation}
+Then $0\leq Z\leq q$, $Z\leq\Risk_{P_\theta}(\widehat\lambda)$, and \eqref{eq:supp-unseen}--\eqref{eq:supp-half-miss} give
+\begin{equation}
+\E Z\geq\frac{q}{2d}\E U\geq\frac{3q}{8}=\frac92\epsilon.
+\label{eq:supp-EZ}
+\end{equation}
+For any random variable in $[0,q]$,
+\begin{equation}
+\E Z\leq\epsilon+(q-\epsilon)\Prb\{Z>\epsilon\}.
+\end{equation}
+Consequently,
+\begin{equation}
+\Prb\{\Risk_{P_\theta}(\widehat\lambda)>\epsilon\}
+\geq\Prb\{Z>\epsilon\}
+\geq\frac{(9/2)\epsilon-\epsilon}{12\epsilon-\epsilon}
+=\frac7{22}
+\label{eq:supp-constant-failure}
+\end{equation}
+on average over $\theta$. Some fixed $\theta$ satisfies the same lower bound. This proves the dimension term with a constant failure probability for every randomized learner.
+
+\subsection{Confidence term}
+
+Use the same class and vary only $\theta_1$, fixing all other target coordinates. Put mass $q=2\epsilon$ on point $1$ and mass $1-q$ on the anchor. Let $E$ be the event that point $1$ is absent from the sample. Then
+\begin{equation}
+\Prb(E)=(1-2\epsilon)^N.
+\end{equation}
+Conditional on $E$, a uniform prior on $\theta_1\in[2r]$ remains uniform after observing the sample and the learner seed. Any $r$-list misses with probability at least $1/2$. On a miss, risk is $2\epsilon>\epsilon$. Hence the average failure probability is at least
+\begin{equation}
+\frac12(1-2\epsilon)^N.
+\label{eq:supp-confidence-failure}
+\end{equation}
+Some fixed target has at least this failure probability. Since $-\log(1-2\epsilon)\leq4\epsilon$ for $\epsilon\leq1/4$, every
+\begin{equation}
+N\leq\frac{1}{4\epsilon}\log\frac1{2\delta}
+\label{eq:supp-confidence-N}
+\end{equation}
+makes \eqref{eq:supp-confidence-failure} at least $\delta$.
+
+\subsection{Combining the terms}
+
+Take $c_0<7/22$, for example $c_0=1/8$. A learner with failure at most $\delta\leq c_0$ on every realizable distribution must satisfy both
+\begin{equation}
+N>\frac{d}{48\epsilon},
+\qquad
+N>\frac{1}{4\epsilon}\log\frac1{2\delta}.
+\end{equation}
+For $\delta\leq1/8$, $\log(1/(2\delta))\geq\tfrac13\log(1/\delta)$. Using $\max\{a,b\}\geq(a+b)/2$ gives
+\begin{equation}
+N\geq c\frac{d+\log(1/\delta)}\epsilon
+\end{equation}
+for a universal $c>0$. This proves Theorem 3.
+
+\section{Scope of the Novelty Claim}
+
+The lower construction in \eqref{eq:supp-lower-class} is the full-product version of the width-$2r$ fiber mechanism in concurrent work by \citet{li2026optimistic}. That work proves an expectation lower bound $c\min\{d/N,1\}$ and explicitly improves the earlier dimension lower bound by a factor $r$. We do not claim priority for that dimension mechanism. The rare-point calculation above supplies the confidence term and places both lower terms on the same explicit class.
+
+The new ingredient is the upper conversion. \citet{adenali2023optimal} prove \eqref{eq:supp-suffix}, then aggregate prefix predictions according to the geometry of each action space. \citet{pabbaraju2026optimal} applies this program to $r$-lists and incurs $r+1$ through the tight top-list inequality proved above. Theorem 1 samples several candidates from the one shared suffix-average event and validates one of them. The selected predictor remains in the original action range, and its complexity term is not multiplied by the candidate count. Applying that conversion to \eqref{eq:supp-list-loo} is what closes the final factor $r$.
+
+\bibliography{references}
+\end{document}

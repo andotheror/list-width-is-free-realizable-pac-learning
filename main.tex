@@ -1,0 +1,239 @@
+\documentclass[twoside]{article}
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+\setlength{\bibsep}{0pt plus 0.3ex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Risk}{\mathcal R}
+\newcommand{\DS}{\mathrm{DS}}
+\begin{document}
+\runningauthor{}
+\twocolumn[
+\aistatstitle{List Width Is Free in Realizable PAC Learning}
+\aistatsauthor{Pahan Dewasurendra}
+\aistatsaddress{Johns Hopkins University}
+]
+\begin{abstract}
+In realizable list learning, a predictor may return $r$ labels and succeeds when the true label is in its list. The $r$-DS dimension $d$ characterizes learnability, but the sharp sample complexity was unknown. The best upper bound was $O(r\{d+\log(1/\delta)\}/\epsilon)$. A concurrent lower bound removed the reciprocal-$r$ loss from the dimension term, leaving one factor of $r$. We close the gap. For every $r$ and every class of $r$-DS dimension $d$, a randomized learner attains error at most $\epsilon$ with probability $1-\delta$ from
+\[
+O\!\left(\frac{d+\log(1/\delta)}{\epsilon}\right)
+\]
+examples, and this rate is minimax sharp. The upper bound follows from a general range-preserving confidence conversion. A symmetric prediction rule with leave-one-out loss at most $M$ can be converted to a high-probability learner with risk $O((M+\log(1/\delta))/n)$ while returning one of the original rule's predictions. The conversion draws several suffix-prefix candidates from one training block and selects one on an independent validation block. It differs from ordinary confidence boosting because the candidates share their training data, so the $M$ term is not multiplied by $\log(1/\delta)$. Applied to the one-inclusion list rule, it selects one $r$-list rather than collapsing many lists by a top-$r$ vote. That collapse is exactly where the previous factor $r$ entered. A $2r$-label cube gives the matching dimension and confidence lower bounds. Thus larger output lists affect realizable sample complexity only through the dimension they induce, with no additional polynomial price.
+\end{abstract}
+
+\section{Introduction}
+
+List learning replaces a single prediction by a set of at most $r$ labels. It is useful when the label alphabet is large and is also a structural tool in multiclass learning. \citet{charikar2023characterization} proved that a class is realizably $r$-list learnable exactly when its $r$-Daniely--Shalev-Shwartz dimension is finite. Quantitative bounds were sharpened through multiclass boosting, list one-inclusion algorithms, and a recent optimal Sauer lemma \citep{brukhim2023boosting,hanneke2024improved,hanneke2026sauer}.
+
+The remaining rate question was explicit. Let $d=d_{\DS}^{(r)}(\mathcal H)$. The algebraic density theorem of \citet{pabbaraju2026optimal} gives
+\begin{equation}
+n=O\!\left(\frac{r\{d+\log(1/\delta)\}}{\epsilon}\right).
+\label{eq:previous-upper}
+\end{equation}
+At the time, the lower bound was $\Omega((d+\log(1/\delta))/(r\epsilon))$. Concurrent work of \citet{li2026optimistic} strengthened the dimension term to $\Omega(d/\epsilon)$ by using width-$2r$ fibers. It notes that one factor $r$ remains between this lower bound and \eqref{eq:previous-upper}. We remove that factor and sharpen the confidence term at the same time.
+
+The obstacle is not the one-inclusion list rule. Pabbaraju's density theorem already implies that its leave-one-out mistake count is at most $d$, independent of $r$. The loss arises when prefix rules are aggregated into one high-probability predictor. For ordinary classification, a majority vote is wrong only if at least half of its members are wrong. For $r$-lists, a top-$r$ vote can omit a label even when only a $1/(r+1)$ fraction of the member lists omit it. This gives the multiplier $r+1$ in \eqref{eq:previous-upper}.
+
+Our conversion uses selection rather than output aggregation. A high-probability suffix theorem of \citet{adenali2023optimal} controls the average population risk of all long-prefix predictors trained on one sample. We draw $O(\log(1/\delta))$ prefix indices from this single suffix. Conditional Markov bounds ensure that one candidate has risk comparable to the controlled average. A fresh validation block selects a good candidate using relative concentration. Since every candidate uses the same training block, increasing confidence costs only $O(\log(1/\delta))$ validation examples rather than $O(M\log(1/\delta))$ training examples. Since the output is one candidate, every structural constraint on the prediction range is preserved.
+
+This gives a general theorem for any bounded loss and any symmetric rule with bounded leave-one-out loss. Its list-learning consequence is
+\begin{equation}
+n=\Theta\!\left(\frac{d+\log(1/\delta)}{\epsilon}\right),
+\label{eq:exact-rate}
+\end{equation}
+uniformly in $r$ and the alphabet size. The lower bound uses the same width-$2r$ principle as \citet{li2026optimistic}, but a rare-point prior gives the full high-probability rate in \eqref{eq:exact-rate}.
+
+\paragraph{Contributions.} We give a range-preserving conversion from bounded leave-one-out error to optimal high-probability risk, a width-free upper bound for realizable list learning, and matching dimension and confidence lower bounds on one explicit $2r$-ary cube. The result closes the final list-width gap left by the April and August 2026 bounds.
+
+\section{Setting}
+
+Let $\mathcal X$ be an instance space and $\mathcal Y$ a label space. A prediction rule $A$ maps every finite labeled sample $S$ to a predictor $A(S):\mathcal X\to\mathcal A$, where $\mathcal A$ is an arbitrary action space. A loss $\ell:\mathcal A\times\mathcal Y\to[0,1]$ defines population risk
+\begin{equation}
+\Risk_P(f)=\E_{(X,Y)\sim P}\ell(f(X),Y).
+\label{eq:risk}
+\end{equation}
+The rule is \emph{symmetric} if permuting its training sample does not change its predictor. For $S=(z_1,\ldots,z_m)$, let $S_{-i}$ omit $z_i=(x_i,y_i)$. We assume that every sample in a specified admissible family obeys
+\begin{equation}
+\sum_{i=1}^m \ell(A(S_{-i})(x_i),y_i)\leq M_m,
+\label{eq:loo}
+\end{equation}
+where $M_m$ is nondecreasing. In the realizable applications below, admissible samples are those labeled by a member of the target class.
+
+For list learning, $\mathcal A=\{B\subseteq\mathcal Y:|B|\leq r\}$ and
+\begin{equation}
+\ell(B,y)=\mathbf 1\{y\notin B\}.
+\label{eq:listloss}
+\end{equation}
+A distribution is realizable by $\mathcal H\subseteq\mathcal Y^{\mathcal X}$ if $Y=h^\star(X)$ almost surely for some $h^\star\in\mathcal H$.
+
+We recall the dimension only in the form needed here. A finite trace $V\subseteq\mathcal Y^m$ is an $r$-pseudo-cube if every $v\in V$ has, in each coordinate, at least $r$ other members that differ from $v$ only in that coordinate. A sequence of $m$ points is $r$-DS shattered by $\mathcal H$ if its trace contains an $r$-pseudo-cube. The largest such $m$ is $d_{\DS}^{(r)}(\mathcal H)$. Finiteness of this dimension characterizes realizable $r$-list learnability \citep{charikar2023characterization}.
+
+\section{Range-Preserving Confidence Conversion}
+
+Our first result is independent of list learning. It strengthens an average-risk suffix guarantee into one high-probability predictor without combining predictions in the action space.
+
+\begin{theorem}[Selection conversion]
+\label{thm:conversion}
+Let $A$ be symmetric and satisfy \eqref{eq:loo} on every sample drawn from each admissible distribution. There is a randomized rule $\mathsf{Select}(A)$ such that for every admissible $P$, every $N\geq32$, and every $\delta\in(0,1/2)$,
+\begin{equation}
+\Prb\!\left\{\Risk_P(\mathsf{Select}(A)(S))>C\frac{M_{\lfloor N/2\rfloor}+\log(2/\delta)}{N}\right\}\leq\delta,
+\label{eq:conversion}
+\end{equation}
+where $S\sim P^N$ and $C$ is universal. The output is $A(S')$ for a prefix $S'$ of the training block. In particular, the conversion preserves every pointwise constraint satisfied by the range of $A$.
+\end{theorem}
+
+The construction is simple. Split $S$ into a training block $T$ of size $n$ and an independent validation block $V$ of size $v$, with $n,v\asymp N$ and $n$ divisible by four. For every $t\in\{n/4,\ldots,n-1\}$, let $f_t=A(T_{\leq t})$. Draw
+\begin{equation}
+R=\left\lceil\frac{\log(3/\delta)}{\log4}\right\rceil
+\label{eq:candidates}
+\end{equation}
+indices independently and uniformly from this suffix, and return the sampled candidate with smallest validation loss.
+
+The proof has two modules. The first is the suffix theorem of \citet{adenali2023optimal}. Under \eqref{eq:loo}, with probability at least $1-\eta$ over $T$,
+\begin{equation}
+\frac4{3n}\sum_{t=n/4}^{n-1}\Risk_P(f_t)
+\leq4.82\left\{\frac{M_n}{n}+\frac{\log(2/\eta)}n\right\}.
+\label{eq:suffix}
+\end{equation}
+Thus a uniformly sampled suffix index has, conditionally on $T$, a constant chance of risk at most four times the right side. The $R$ draws in \eqref{eq:candidates} contain such a candidate except with probability at most $4^{-R}$.
+
+The second module is a finite-family relative validation bound. If fixed candidates $g_1,\ldots,g_R$ are independent of $V$, empirical-risk selection on $V$ satisfies, with probability $1-\eta$,
+\begin{equation}
+\Risk_P(\widehat g)\leq4\min_j\Risk_P(g_j)+C\frac{\log(R/\eta)}v.
+\label{eq:validation}
+\end{equation}
+For completeness, put $a=\log(2R/\eta)$, $p_j=\Risk_P(g_j)$, and let $\widehat p_j$ be validation risk. Multiplicative and ordinary Bernstein inequalities imply simultaneously for every $j$ that
+\begin{align}
+\widehat p_j&\leq2p_j+2a/v,\label{eq:validation-up}\\
+p_j\geq8a/v&\quad\Longrightarrow\quad p_j\leq2\widehat p_j.
+\label{eq:validation-low}
+\end{align}
+Indeed, the individual failure probabilities are at most $e^{-a}$. The lower inequality follows from $\Prb\{\widehat p_j<p_j/2\}\leq e^{-vp_j/8}$. For the upper inequality, Bernstein's bound at deviation $p_j+2a/v$ has exponent at least $a$. If the selected candidate has risk below $8a/v$, then \eqref{eq:validation} is immediate. Otherwise, \eqref{eq:validation-low}, empirical optimality, and \eqref{eq:validation-up} give \eqref{eq:validation}.
+
+We finish the conversion with explicit probability bookkeeping. Apply \eqref{eq:suffix} to the training block with failure $\delta/3$ and call its right side $b$. Conditional on this event, each sampled suffix candidate has risk at most $4b$ with probability at least $3/4$. Choosing $R=\lceil\log(3/\delta)/\log4\rceil$ makes the probability of missing every such candidate at most $\delta/3$. Apply \eqref{eq:validation} with failure $\delta/3$. The selected risk is at most
+\begin{equation}
+16b+\frac8v\log\frac{6R}{\delta}.
+\label{eq:conversion-complete}
+\end{equation}
+Taking $n=4\lfloor N/8\rfloor$ and $v=N-n$ gives $n,v\asymp N$. Since $\log R\lesssim\log(2/\delta)$ and $M_n\leq M_{\lfloor N/2\rfloor}$, \eqref{eq:conversion-complete} proves Theorem \ref{thm:conversion}. Notice that all candidate events are conditioned on their shared training block. Only their sampled indices and the validation block are independent.
+
+\paragraph{Why ordinary boosting is different.} Starting only from the expectation bound $\E\Risk_P(A(S_m))\leq M_{m+1}/(m+1)$, standard confidence boosting trains on $R$ disjoint samples. It therefore needs order $R M/\epsilon$ examples. Equation \eqref{eq:suffix} first proves that one shared training block contains many acceptable candidates. Validation then pays only for confidence. The distinction is what removes the factor $r$ below.
+
+\section{Exact Realizable List Complexity}
+
+The one-inclusion list predictor orients every hyperedge toward at most $r$ adjacent hypotheses and returns their labels at the test point. Its leave-one-out mistakes equal the $r$-outdegree of the target trace vertex. The density theorem of \citet{pabbaraju2026optimal}, combined with the orientation lemma of \citet{hanneke2026sauer}, gives an orientation with maximum $r$-outdegree at most $d_{\DS}^{(r)}(\mathcal H)$. Hence the rule is symmetric and satisfies \eqref{eq:loo} with $M_m\leq d$ for every $m$.
+
+\begin{theorem}[Width-free list learning]
+\label{thm:list-upper}
+Let $r\geq1$ and let $\mathcal H$ have finite $r$-DS dimension $d\geq1$. Under the standard measurability convention for one-inclusion orientations, there is a possibly improper randomized $r$-list learner such that, for every distribution realizable by $\mathcal H$,
+\begin{equation}
+\Prb\!\left\{\Risk_P(\widehat\lambda)>C\frac{d+\log(2/\delta)}N\right\}\leq\delta.
+\label{eq:list-upper}
+\end{equation}
+The result holds for finite, countable, and arbitrary label spaces whenever the compactness extension of the one-inclusion orientation is measurable.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem \ref{thm:conversion} to the one-inclusion list rule with loss \eqref{eq:listloss} and $M_m\leq d$. Every candidate already returns at most $r$ labels, and empirical validation selects one candidate. No vote or union of candidate lists is formed.
+\end{proof}
+
+The comparison with aggregation is exact and is not specific to the top-$r$ rule.
+
+\begin{proposition}[Pointwise aggregation barrier]
+\label{prop:aggregation}
+Let $q$ be divisible by $r+1$, let $|\mathcal Y|\geq r+1$, and let $\Phi$ be any deterministic map from $q$ lists of size at most $r$ to one list of size at most $r$. There are input lists $\lambda_1,\ldots,\lambda_q$ and a label $y$ such that
+\begin{equation}
+\begin{aligned}
+\mathbf1\{y\notin\Phi(\lambda_1,\ldots,\lambda_q)\}&=1,\\
+\frac1q\sum_{j=1}^q\mathbf1\{y\notin\lambda_j\}&=\frac1{r+1}.
+\end{aligned}
+\label{eq:aggregation-barrier}
+\end{equation}
+Thus every deterministic pointwise aggregation inequality incurs a factor at least $r+1$.
+\end{proposition}
+
+\begin{proof}
+Fix $r+1$ labels. Partition the candidates into $r+1$ equal groups, and in group $a$ include every fixed label except label $a$. The output of $\Phi$ omits at least one of the $r+1$ labels. Call it $y$. Exactly the group indexed by $y$ omits $y$, proving \eqref{eq:aggregation-barrier}.
+\end{proof}
+
+For comparison, the top-$r$ frequency vote satisfies the matching pointwise upper bound
+\begin{equation}
+\mathbf1\{y\notin\operatorname{Top}_r(\lambda_1,\ldots,\lambda_q)\}
+\leq\frac{r+1}{q}\sum_{j=1}^q\mathbf1\{y\notin\lambda_j\}.
+\label{eq:topr}
+\end{equation}
+To see this, if the vote omits $y$, there are $r$ labels with frequency at least that of $y$, while the total membership count is at most $rq$. Hence at least $q/(r+1)$ input lists omit $y$. Proposition \ref{prop:aggregation} shows that the constant is best possible for every deterministic pointwise aggregator. Equation \eqref{eq:topr} is the sole source of $r+1$ in the proof of \eqref{eq:previous-upper}. Selection bypasses an unavoidable aggregation barrier rather than sharpening a loose combinatorial inequality.
+
+\section{Matching Lower Bounds}
+
+The upper bound cannot improve with list width once complexity is measured by $r$-DS dimension.
+
+\begin{theorem}[All-parameter converse]
+\label{thm:lower}
+For every $r,d\geq1$ there is a finite class $\mathcal H_{d,r}$ with $d_{\DS}^{(r)}(\mathcal H_{d,r})=d$ such that the following holds. There are universal $c,c_0>0$ for which, whenever $0<\epsilon\leq1/24$ and $0<\delta\leq c_0$, every randomized learner that has list risk at most $\epsilon$ with probability at least $1-\delta$ on every realizable distribution for $\mathcal H_{d,r}$ requires
+\begin{equation}
+N\geq c\frac{d+\log(1/\delta)}\epsilon.
+\label{eq:lower}
+\end{equation}
+\end{theorem}
+
+Let $\mathcal X=\{0,1,\ldots,d\}$ and let the labels be an anchor $0$ together with $[2r]$. The class fixes $h(0)=0$ and realizes every vector in $[2r]^d$ on the other points. Its $r$-DS dimension is exactly $d$. The width-$2r$ idea is concurrent with Corollary 5.3 of \citet{li2026optimistic}, which proves the expectation lower bound $\Omega(d/N)$. We include the short prior argument because it also yields the sharp confidence dependence.
+
+For the dimension term, draw the target vector uniformly. Give the $d$ variable points total mass $q=12\epsilon$, divided equally, and put the remaining mass on the anchor. If $N\leq d/(48\epsilon)$, the expected number $U$ of unseen variable points is at least $3d/4$. Conditional on the data and learner randomness, each unseen target label is uniform on $[2r]$, so any $r$-list misses it with probability at least $1/2$. If $Z$ is the risk contributed by unseen missed points, then
+\begin{equation}
+\E Z\geq\frac{q}{2d}\E U\geq\frac{3q}{8}=\frac92\epsilon,
+\qquad 0\leq Z\leq q.
+\label{eq:lower-moment}
+\end{equation}
+Therefore $\Prb\{Z>\epsilon\}\geq(\E Z-\epsilon)/(q-\epsilon)=7/22$. Averaging over targets leaves one realizable distribution with this failure probability.
+
+For confidence, assign mass $2\epsilon$ to one variable point and the rest to the anchor. If the rare point is absent from the sample, a uniformly random target label is missed with probability at least $1/2$, and a miss has risk $2\epsilon$. Some target therefore has failure probability at least
+\begin{equation}
+\frac12(1-2\epsilon)^N.
+\label{eq:confidence-lower}
+\end{equation}
+For $\epsilon\leq1/4$, $-\log(1-2\epsilon)\leq4\epsilon$. Equations \eqref{eq:lower-moment} and \eqref{eq:confidence-lower}, followed by $\max\{a,b\}\geq(a+b)/2$, prove Theorem \ref{thm:lower}. The supplement handles the averaging over arbitrary randomized learners explicitly.
+
+\begin{corollary}[Exact minimax sample complexity]
+\label{cor:exact}
+Uniformly over $r,d\geq1$, the worst-case realizable $r$-list sample complexity of classes with $r$-DS dimension at most $d$ is
+\begin{equation}
+\Theta\!\left(\frac{d+\log(1/\delta)}\epsilon\right)
+\end{equation}
+for $\epsilon$ and $\delta$ bounded away from their trivial endpoints.
+\end{corollary}
+
+\section{Relation to Prior Work}
+
+The DS dimension was introduced through multiclass one-inclusion prediction by \citet{daniely2014optimal}. Its finiteness was later shown to characterize multiclass learnability \citep{brukhim2022characterization}. \citet{charikar2023characterization} generalized the dimension and the characterization to $r$-list prediction. \citet{hanneke2024improved} improved the associated sample bounds, and \citet{hanneke2026sauer} proved an optimal algebraic Sauer lemma for multiclass and list traces.
+
+The two direct predecessors are unusually recent. \citet{pabbaraju2026optimal} proved that maximum $r$-density is at most $r$-DS dimension. This yields leave-one-out count $d$ but, after a top-$r$ aggregation, risk $(r+1)d/N$. \citet{li2026optimistic} developed local multiclass and list rates against tuple comparators. As a byproduct, its width-$2r$ pseudo-cube removes the factor $r$ from the earlier realizable dimension lower bound and explicitly leaves the remaining upper factor open. Our lower construction is the full product instance of that width principle. Our new result is the selection conversion and the resulting width-free upper bound.
+
+The conversion builds on \citet{adenali2023optimal}, who turn symmetric leave-one-out control into the suffix-average inequality \eqref{eq:suffix} and then use task-specific aggregation to obtain PAC predictors. Ordinary confidence boosting predates that work and selects among independently trained candidates, which multiplies the complexity term by $\log(1/\delta)$. Theorem \ref{thm:conversion} combines the shared-sample suffix event with relative validation, producing a single original-range predictor at the additive-confidence rate. This also differs from transductive-to-PAC equivalence results such as \citet{dughmi2024transductive}, whose realizable reductions permit output aggregation and do not isolate preservation of a fixed list width.
+
+\section{Discussion}
+
+The exact rate has a simple interpretation. Increasing $r$ can reduce $d_{\DS}^{(r)}(\mathcal H)$, sometimes drastically. Once that induced dimension is fixed, however, no further universal improvement or penalty in $r$ remains. A large list is useful through geometry, not through a separate sample multiplier.
+
+Randomization is used only to sample a logarithmic number of suffix candidates. Enumerating all suffix predictors and validating them gives a deterministic variant with an additional $\log N/N$ term. Whether one can preserve an arbitrary nonconvex action range deterministically at the exact additive-confidence rate is separate from the minimax randomized PAC question resolved here.
+
+The argument is information-theoretic. One-inclusion orientations may be computationally difficult for an abstract class, and measurable selection must be assumed for unrestricted label spaces. These are inherited issues in the characterization of list learnability. The theorem identifies statistical complexity and does not claim an efficient implementation for every representation of $\mathcal H$.
+
+\bibliography{references}
+
+\clearpage
+\appendix
+\end{document}
