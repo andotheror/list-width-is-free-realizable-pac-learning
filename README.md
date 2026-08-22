@@ -14,7 +14,7 @@ We give a range-preserving conversion from bounded leave-one-out error to optima
 
 ## Keywords
 
-list, width, free, realizable, learning, predictor, return, labels, succeeds
+list learning, PAC learning, DS dimension, one-inclusion graph, realizable learning, sample complexity
 
 ## Files
 
